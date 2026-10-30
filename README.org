@@ -6974,7 +6974,7 @@ Run ~git show~ command in a temporary ~HOME~ directory set to ~/dev/null~.
 *NOTE --* Some commands, like ~st~, are displayed in colors. Others, like ~branches~
 are not...
 
-*** Display a summarized version of the status of each repository
+** Display a summarized version of the status of each repository
 
 The alias ~all-repos~ proves especially useful in ensuring that all my work is
 committed.
@@ -6987,11 +6987,11 @@ uncommitted work, I rely on
 
 to rapidly assess repositories that contain pending changes.
 
-*** Display the remote repository URLs for each repository
+** Display the remote repository URLs for each repository
 
 : git all-repos remote -v
 
-*** Find all "unpushed" commits for all projects in a directory
+** Find all "unpushed" commits for all projects in a directory
 
 : git all-repos outgoing
 
@@ -6999,11 +6999,11 @@ See https://stackoverflow.com/questions/12499195/git-how-to-find-all-unpushed-co
 
 XXX cherry -v much quicker...
 
-*** Display branch information for each repository
+** Display branch information for each repository
 
 : git all-repos br
 
-*** Pull new changes / push any local changes of each repository
+** Pull new changes / push any local changes of each repository
 
 : git all-repos pull
 : git all-repos push
