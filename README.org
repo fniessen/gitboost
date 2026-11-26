@@ -956,8 +956,8 @@ The first color given is the foreground; the second is the background.", e.g
 
 #+begin_src conf
 [color "gitboost"]
+    error = white bold red
     stashes = cyan
-    stashes-empty = white bold red
 #+end_src
 
 ** Format
@@ -2371,7 +2371,7 @@ user wants to have an updated repository.
     stashes = "!f() { \
         stash_list=\"$(git stash list --date=short)\"; \
         if [ -z \"$stash_list\" ]; then \
-            printf \"$(git config --get-color color.gitboost.stashes-empty 'white bold red')%s$(git config --get-color '' reset)\n\" \"Nothing stashed\"; \
+            printf \"$(git config --get-color color.gitboost.error 'white bold red')%s$(git config --get-color '' reset)\n\" \"Nothing stashed\" >&2; \
         else \
             printf \"$(git config --get-color color.gitboost.stashes cyan)%s$(git config --get-color '' reset)\n\" \"$stash_list\"; \
         fi; \
