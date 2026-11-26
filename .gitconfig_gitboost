@@ -1,5 +1,5 @@
 # -*- mode: conf -*-
-# .gitconfig_gitboost, Time-stamp: <20260814.1704>
+# .gitconfig_gitboost, Time-stamp: <20261126.1425>
 
 [checkout]
     # Preserve timestamps of checked out files.
@@ -220,6 +220,10 @@
     matchSelected = yellow bold blue
     separator = red bold
     selected = white
+
+[color "gitboost"]
+    stashes = cyan
+    stashes-empty = white bold red
 
 [format]
     pretty = format:%C(green)%ad%C(reset) %C(yellow)%h%C(reset) %s%C(auto)%d%C(reset) %C(bold cyan)<%an>%C(reset)
@@ -809,9 +813,10 @@
     stashes = "!f() { \
         stash_list=\"$(git stash list --date=short)\"; \
         if [ -z \"$stash_list\" ]; then \
-            printf \"$(tput setaf 2)%s$(tput sgr0)\" \"Nothing stashed\"; \
+            printf \"$(git config --get-color color.gitboost.stashes-empty 'white bold red')%s$(git config --get-color '' reset)\n\" \"Nothing stashed\"; \
+        else \
+            printf \"$(git config --get-color color.gitboost.stashes cyan)%s$(git config --get-color '' reset)\n\" \"$stash_list\"; \
         fi; \
-        printf \"$(tput setaf 1)%s$(tput sgr0)\n\" \"$stash_list\"; \
     }; f"
 
     # Usage: git stash-view

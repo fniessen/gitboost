@@ -952,6 +952,14 @@ The first color given is the foreground; the second is the background.", e.g
     selected = white
 #+end_src
 
+*** GitBoost
+
+#+begin_src conf
+[color "gitboost"]
+    stashes = cyan
+    stashes-empty = white bold red
+#+end_src
+
 ** Format
 
 #+begin_src conf
@@ -2363,9 +2371,10 @@ user wants to have an updated repository.
     stashes = "!f() { \
         stash_list=\"$(git stash list --date=short)\"; \
         if [ -z \"$stash_list\" ]; then \
-            printf \"$(tput setaf 2)%s$(tput sgr0)\" \"Nothing stashed\"; \
+            printf \"$(git config --get-color color.gitboost.stashes-empty 'white bold red')%s$(git config --get-color '' reset)\n\" \"Nothing stashed\"; \
+        else \
+            printf \"$(git config --get-color color.gitboost.stashes cyan)%s$(git config --get-color '' reset)\n\" \"$stash_list\"; \
         fi; \
-        printf \"$(tput setaf 1)%s$(tput sgr0)\n\" \"$stash_list\"; \
     }; f"
 #+end_src
 
