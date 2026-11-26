@@ -1,5 +1,5 @@
 # -*- mode: conf -*-
-# .gitconfig_gitboost, Time-stamp: <20261126.1431>
+# .gitconfig_gitboost, Time-stamp: <20261126.1526>
 
 [checkout]
     # Preserve timestamps of checked out files.
@@ -1437,8 +1437,14 @@
     ##? Show upstream commit of current branch.
     upstream-commit = "!git rev-parse @{u}"
 
-    # Append the staged changes to the last commit, reusing its message.
-    amend-reuse = "!f() { \
+    ##? Usage: git extend
+    ##?
+    ##? Extend the last commit with staged changes, reusing its message,
+    ##? only if it hasn't been pushed.
+    ##?
+    ##? Example:
+    ##?   git extend
+    extend = "!f() { \
         upstream_commit=$(git upstream-commit 2>/dev/null); \
         local_commit=$(git local-commit); \
         if [ -n \"$upstream_commit\" ] && [ \"$upstream_commit\" = \"$local_commit\" ]; then \
@@ -1448,15 +1454,18 @@
         git commit -v --amend --reuse-message HEAD; \
     }; f"
 
-    ##? Usage: git amend-message NEW_COMMIT_MESSAGE
+    # Alias for 'extend'.
+    amend-reuse = extend
+
+    ##? Usage: git reword NEW_COMMIT_MESSAGE
     ##?
-    ##? Safely amend the last commit message, only if it hasn't been pushed.
+    ##? Amend the last commit message, only if it hasn't been pushed.
     ##?
     ##? Example:
-    ##?   git amend-message "Fix typo in README"
-    amend-message = "!f() { \
+    ##?   git reword "Fix typo in README"
+    reword = "!f() { \
         if [ $# -ne 1 ] || [ \"$1\" = \"-h\" ] || [ \"$1\" = \"--help\" ]; then \
-            printf 'Usage: git amend-message NEW_COMMIT_MESSAGE\n' >&2; \
+            printf 'Usage: git reword NEW_COMMIT_MESSAGE\n' >&2; \
             return 64; \
         fi; \
         upstream_commit=$(git upstream-commit 2>/dev/null); \
@@ -1468,8 +1477,8 @@
         git commit --amend -m \"$1\"; \
     }; f"
 
-    # Alias for 'amend-message'.
-    reword = amend-message
+    # Alias for 'reword'.
+    amend-message = reword
 
     ##? Usage: git amend-author NAME EMAIL
     ##?
@@ -1491,16 +1500,48 @@
         git commit --amend --author=\"$NAME <$EMAIL>\" --reuse-message HEAD; \
     }; f"
 
-    # Edit history.
-    recommit2 = "!f() { \
-        TARGET=$(git rev-parse \"$1\"); \
+    ##? Usage: git fixup COMMIT [PATHSPEC...]
+    ##?
+    ##? Create a fixup! commit for the selected commit and immediately autosquash
+    ##? it into that commit.
+    ##?
+    ##? Run 'git fetch' first to ensure the upstream push check is up to date.
+    ##?
+    ##? Example:
+    ##?   git fixup HEAD~2
+    fixup = "!f() { \
+        TARGET=$(git rev-parse --verify \"$1^{commit}\" 2>/dev/null) || { \
+            printf 'ERROR: Invalid commit: %s\n' \"$1\" >&2; \
+            return 2; \
+        }; \
+        UPSTREAM=$(git rev-parse --verify '@{upstream}' 2>/dev/null || true); \
+        if [ -n \"$UPSTREAM\" ] && git merge-base --is-ancestor \"$TARGET\" \"$UPSTREAM\"; then \
+            printf 'ERROR: The selected commit has already been pushed to the upstream branch.\n' >&2; \
+            return 2; \
+        fi; \
         git commit --fixup=$TARGET ${@:2} \
             && GIT_EDITOR=true git rebase --interactive --autostash --autosquash $TARGET~; \
     }; f"
     # See https://blog.filippo.io/git-fixup-amending-an-older-commit/
 
-    # Checkout the commit in question, and amend its message.
-    reword2 = "!f() { \
+    ##? Usage: git reword-at COMMIT
+    ##?
+    ##? Reword the selected commit, then return to the current branch.
+    ##?
+    ##? Run 'git fetch' first to ensure the upstream push check is up to date.
+    ##?
+    ##? Example:
+    ##?   git reword-at HEAD~2
+    reword-at = "!f() { \
+        TARGET=$(git rev-parse --verify \"$1^{commit}\" 2>/dev/null) || { \
+            printf 'ERROR: Invalid commit: %s\n' \"$1\" >&2; \
+            return 2; \
+        }; \
+        UPSTREAM=$(git rev-parse --verify '@{upstream}' 2>/dev/null || true); \
+        if [ -n \"$UPSTREAM\" ] && git merge-base --is-ancestor \"$TARGET\" \"$UPSTREAM\"; then \
+            printf 'ERROR: The selected commit has already been pushed to the upstream branch.\n' >&2; \
+            return 2; \
+        fi; \
         current_branch=$(git current-branch); \
         git checkout \"$1\"; \
         git commit --amend; \
